@@ -36,10 +36,20 @@ export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { title, description, startDate, endDate, totalBudget } = await req.json();
+  const { title, description, startDate, endDate, totalBudget, cityId, cityIds } = await req.json();
   if (!title) return NextResponse.json({ error: "Title required" }, { status: 400 });
 
   const sqlite = new Database(DB_PATH);
+  
+  // Verify that the user exists in the database (handles cases where database was reseeded but user has old cookie)
+  const userExists = sqlite.prepare("SELECT id FROM users WHERE id = ?").get(session.user!.id!);
+  if (!userExists) {
+    sqlite.close();
+    return NextResponse.json({ 
+      error: "Your session is invalid because this user account no longer exists (likely due to a database reset). Please sign out and sign in again to sync your account." 
+    }, { status: 401 });
+  }
+
   const id = uuidv4();
 
   // Auto-detect status
@@ -50,10 +60,28 @@ export async function POST(req: NextRequest) {
     else if (now > endDate) status = "completed";
   }
 
-  sqlite.prepare(`
-    INSERT INTO trips (id, user_id, title, description, start_date, end_date, status, total_budget)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(id, session.user!.id!, title, description || null, startDate || null, endDate || null, status, totalBudget || 0);
+  // Use a transaction to ensure both trip and stops are created atomically
+  sqlite.transaction(() => {
+    sqlite.prepare(`
+      INSERT INTO trips (id, user_id, title, description, start_date, end_date, status, total_budget)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(id, session.user!.id!, title, description || null, startDate || null, endDate || null, status, totalBudget || 0);
+
+    // Auto-create stops if cityId or cityIds are provided
+    if (cityIds && Array.isArray(cityIds) && cityIds.length > 0) {
+      cityIds.forEach((cId, idx) => {
+        sqlite.prepare(`
+          INSERT INTO stops (id, trip_id, city_id, day_number, order_index, notes, accommodation_cost, transport_cost)
+          VALUES (?, ?, ?, ?, ?, ?, 0, 0)
+        `).run(uuidv4(), id, cId, idx + 1, 0, `Day ${idx + 1} Stop`);
+      });
+    } else if (cityId) {
+      sqlite.prepare(`
+        INSERT INTO stops (id, trip_id, city_id, day_number, order_index, notes, accommodation_cost, transport_cost)
+        VALUES (?, ?, ?, ?, ?, ?, 0, 0)
+      `).run(uuidv4(), id, cityId, 1, 0, "Initial Destination");
+    }
+  })();
 
   const trip = sqlite.prepare("SELECT * FROM trips WHERE id = ?").get(id);
   sqlite.close();
