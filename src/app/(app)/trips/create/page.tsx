@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "./create.module.css";
+import IndianFlag from "@/components/IndianFlag";
 
 interface City {
   id: string;
@@ -143,7 +144,7 @@ export default function CreateTripPage() {
     <div className="fade-in">
       <div className="page-header">
         <div>
-          <h1 className="page-title">🇮🇳 Plan a New Adventure</h1>
+          <h1 className="page-title" style={{ display: "flex", alignItems: "center" }}><IndianFlag size={28} /> Plan a New Adventure</h1>
           <p className="page-subtitle">Start by giving your trip a name or select a quick starter template below</p>
         </div>
         <Link href="/trips" className="btn btn-secondary">← Back to Trips</Link>

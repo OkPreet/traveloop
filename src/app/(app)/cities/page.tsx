@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import styles from "./cities.module.css";
+import IndianFlag from "@/components/IndianFlag";
 
 interface City {
   id: string; name: string; country: string; state: string; description: string;
@@ -161,7 +162,7 @@ export default function CitiesPage() {
     <div className="fade-in">
       <div className="page-header">
         <div>
-          <h1 className="page-title">🇮🇳 Explore Indian Destinations</h1>
+          <h1 className="page-title" style={{ display: "flex", alignItems: "center" }}><IndianFlag size={28} /> Explore Indian Destinations</h1>
           <p className="page-subtitle">Discover {cities.length} beautiful destinations across India. Click any card to explore its itinerary & culture!</p>
         </div>
       </div>
@@ -199,7 +200,7 @@ export default function CitiesPage() {
                 {city.image_url ? (
                   <img src={city.image_url} alt={city.name} className={styles.cityImage} />
                 ) : (
-                  <div className={styles.cityPlaceholder}>🇮🇳</div>
+                  <div className={styles.cityPlaceholder}><IndianFlag size={24} /></div>
                 )}
                 <div className={styles.cityImageOverlay}>
                   <span className={`badge ${city.cost_index <= 0.5 ? "badge-success" : city.cost_index <= 0.8 ? "badge-warning" : "badge-accent"}`}>

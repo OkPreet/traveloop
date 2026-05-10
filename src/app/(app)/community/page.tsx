@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import styles from "./community.module.css";
+import IndianFlag from "@/components/IndianFlag";
 
 interface Post {
   id: string; title: string; content: string; user_name: string;
@@ -68,8 +69,8 @@ export default function CommunityPage() {
         <button className={`${styles.tabBtn} ${activeTab === "feed" ? styles.tabBtnActive : ""}`} onClick={() => setActiveTab("feed")} id="tab-feed-btn">
           💬 Experience Feed
         </button>
-        <button className={`${styles.tabBtn} ${activeTab === "trips" ? styles.tabBtnActive : ""}`} onClick={() => setActiveTab("trips")} id="tab-trips-btn">
-          🇮🇳 Shared Indian Trips ({trips.length || 0})
+        <button className={`${styles.tabBtn} ${activeTab === "trips" ? styles.tabBtnActive : ""}`} onClick={() => setActiveTab("trips")} id="tab-trips-btn" style={{ display: "inline-flex", alignItems: "center" }}>
+          <IndianFlag size={18} /> Shared Indian Trips ({trips.length || 0})
         </button>
       </div>
 

@@ -5,6 +5,7 @@ import path from "path";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import styles from "./dashboard.module.css";
+import IndianFlag from "@/components/IndianFlag";
 
 const DB_PATH = (() => {
   const orig = path.join(process.cwd(), "travelloop.db");
@@ -105,7 +106,7 @@ export default async function DashboardPage() {
           <h2 className={styles.bannerTitle}>Explore Incredible India</h2>
           <p className={styles.bannerText}>15+ curated destinations across India. Infinite possibilities.</p>
           <div className={styles.bannerActions}>
-            <Link href="/cities" className="btn btn-primary" id="dashboard-explore-cities">🇮🇳 Explore Cities</Link>
+            <Link href="/cities" className="btn btn-primary" id="dashboard-explore-cities" style={{ display: "inline-flex", alignItems: "center" }}><IndianFlag size={18} /> Explore Cities</Link>
             <Link href="/activities" className="btn btn-secondary" id="dashboard-browse-activities">🎯 Browse Activities</Link>
           </div>
         </div>
@@ -119,7 +120,7 @@ export default async function DashboardPage() {
       {/* Top Regional Selections */}
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>🇮🇳 Top Regional Selections</h2>
+          <h2 className={styles.sectionTitle} style={{ display: "flex", alignItems: "center" }}><IndianFlag size={24} /> Top Regional Selections</h2>
           <Link href="/cities" className="btn btn-ghost btn-sm">View all →</Link>
         </div>
         <div className={`${styles.cityGrid}`}>
