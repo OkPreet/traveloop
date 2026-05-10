@@ -3,7 +3,19 @@ import path from "path";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
-const DB_PATH = path.join(process.cwd(), "travelloop.db");
+const DB_PATH = (() => {
+  const path = require("path");
+  const fs = require("fs");
+  const orig = path.join(process.cwd(), "travelloop.db");
+  if (process.env.VERCEL) {
+    const temp = "/tmp/travelloop.db";
+    if (!fs.existsSync(temp) && fs.existsSync(orig)) {
+      try { fs.copyFileSync(orig, temp); } catch (e) {}
+    }
+    return temp;
+  }
+  return orig;
+})();
 
 export default async function SharePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

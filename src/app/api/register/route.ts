@@ -4,7 +4,19 @@ import bcrypt from "bcryptjs";
 import { v4 as uuidv4 } from "uuid";
 import path from "path";
 
-const DB_PATH = path.join(process.cwd(), "travelloop.db");
+const DB_PATH = (() => {
+  const path = require("path");
+  const fs = require("fs");
+  const orig = path.join(process.cwd(), "travelloop.db");
+  if (process.env.VERCEL) {
+    const temp = "/tmp/travelloop.db";
+    if (!fs.existsSync(temp) && fs.existsSync(orig)) {
+      try { fs.copyFileSync(orig, temp); } catch (e) {}
+    }
+    return temp;
+  }
+  return orig;
+})();
 
 export async function POST(req: NextRequest) {
   try {

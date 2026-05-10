@@ -5,7 +5,19 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import styles from "./dashboard.module.css";
 
-const DB_PATH = path.join(process.cwd(), "travelloop.db");
+const DB_PATH = (() => {
+  const path = require("path");
+  const fs = require("fs");
+  const orig = path.join(process.cwd(), "travelloop.db");
+  if (process.env.VERCEL) {
+    const temp = "/tmp/travelloop.db";
+    if (!fs.existsSync(temp) && fs.existsSync(orig)) {
+      try { fs.copyFileSync(orig, temp); } catch (e) {}
+    }
+    return temp;
+  }
+  return orig;
+})();
 
 async function getDashboardData(userId: string) {
   const sqlite = new Database(DB_PATH);
