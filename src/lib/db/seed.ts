@@ -1,16 +1,17 @@
+import fs from "fs";
 import Database from "better-sqlite3";
 import path from "path";
 import { v4 as uuidv4 } from "uuid";
 import bcrypt from "bcryptjs";
 
 const DB_PATH = (() => {
-  const path = require("path");
-  const fs = require("fs");
   const orig = path.join(process.cwd(), "travelloop.db");
   if (process.env.VERCEL) {
     const temp = "/tmp/travelloop.db";
-    if (!fs.existsSync(temp) && fs.existsSync(orig)) {
-      try { fs.copyFileSync(orig, temp); } catch (e) {}
+    if (fs.existsSync(orig)) {
+      if (!fs.existsSync(temp)) {
+        try { fs.copyFileSync(orig, temp); } catch (e) {}
+      }
     }
     return temp;
   }
